@@ -638,6 +638,54 @@ class PromptServer():
             }
             return web.json_response(system_stats)
 
+        @routes.get("/network_logging")
+        async def get_network_logging_status(request):
+            """Get the current network traffic logging status and statistics."""
+            try:
+                from comfy import network_traffic_logger
+                stats = network_traffic_logger.get_stats()
+                return web.json_response(stats)
+            except ImportError:
+                return web.json_response({
+                    "enabled": False,
+                    "error": "Network traffic logger module not available"
+                })
+
+        @routes.post("/network_logging")
+        async def set_network_logging(request):
+            """Enable or disable network traffic logging at runtime."""
+            try:
+                from comfy import network_traffic_logger
+                data = await request.json()
+
+                if data.get("enabled", False):
+                    results = network_traffic_logger.enable(
+                        log_level=data.get("log_level", "standard"),
+                        mask_headers=data.get("mask_headers", True),
+                        log_file=data.get("log_file"),
+                    )
+                    return web.json_response({
+                        "success": True,
+                        "patched_libraries": results,
+                        "stats": network_traffic_logger.get_stats()
+                    })
+                else:
+                    network_traffic_logger.disable()
+                    return web.json_response({
+                        "success": True,
+                        "enabled": False
+                    })
+            except ImportError:
+                return web.json_response({
+                    "success": False,
+                    "error": "Network traffic logger module not available"
+                }, status=500)
+            except Exception as e:
+                return web.json_response({
+                    "success": False,
+                    "error": str(e)
+                }, status=400)
+
         @routes.get("/features")
         async def get_features(request):
             return web.json_response(feature_flags.get_server_features())

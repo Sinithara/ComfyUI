@@ -23,6 +23,15 @@ if __name__ == "__main__":
 
 setup_logger(log_level=args.verbose, use_stdout=args.log_stdout)
 
+# Initialize network traffic logging if enabled (must be done before custom nodes are loaded)
+if args.enable_network_logging:
+    from comfy import network_traffic_logger
+    network_traffic_logger.enable(
+        log_level=args.network_log_level,
+        mask_headers=not args.network_log_no_mask,
+        log_file=args.network_log_file,
+    )
+
 if os.name == "nt":
     os.environ['MIMALLOC_PURGE_DELAY'] = '0'
 

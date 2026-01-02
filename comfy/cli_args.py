@@ -181,6 +181,12 @@ parser.add_argument("--multi-user", action="store_true", help="Enables per-user 
 parser.add_argument("--verbose", default='INFO', const='DEBUG', nargs="?", choices=['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'], help='Set the logging level')
 parser.add_argument("--log-stdout", action="store_true", help="Send normal process output to stdout instead of stderr (default).")
 
+# Network traffic logging options
+parser.add_argument("--enable-network-logging", action="store_true", help="Enable logging of all HTTP network traffic from custom nodes. Useful for debugging and monitoring API calls.")
+parser.add_argument("--network-log-level", type=str, default="standard", choices=["minimal", "standard", "verbose"], help="Set the network traffic logging verbosity level. 'minimal' logs only method/URL/status, 'standard' adds timing and caller info, 'verbose' includes headers and body content. (default: standard)")
+parser.add_argument("--network-log-no-mask", action="store_true", help="Disable masking of sensitive headers (API keys, tokens, etc.) in network logs. WARNING: This may expose secrets in log files.")
+parser.add_argument("--network-log-file", type=str, default=None, help="Custom path for the network traffic log file. If not specified, logs are saved to the temp directory.")
+
 
 # The default built-in provider hosted under web/
 DEFAULT_VERSION_STRING = "comfyanonymous/ComfyUI@latest"
